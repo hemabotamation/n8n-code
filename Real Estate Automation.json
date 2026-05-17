@@ -1,0 +1,348 @@
+{
+  "name": "Real Estate Automation2",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.genderize.io/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.Name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -176,
+        -48
+      ],
+      "id": "69b59df8-89f6-4a62-a23e-0aa7eda93dee",
+      "name": "Get Gender"
+    },
+    {
+      "parameters": {
+        "url": "https://api.agify.io/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        16,
+        -48
+      ],
+      "id": "ad3d0f3e-ee21-4d2b-85a7-4235a7c58560",
+      "name": "Get Age"
+    },
+    {
+      "parameters": {
+        "url": "https://api.nationalize.io/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        224,
+        -48
+      ],
+      "id": "30bf3121-508d-41c6-b01f-3c544f9d7731",
+      "name": "Get Nationality"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1pvRewnbYuAYQIsovX1h0oxXqtfXvYMYXVOjKd6UGVnc",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pvRewnbYuAYQIsovX1h0oxXqtfXvYMYXVOjKd6UGVnc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('Get Rows From Gsheet').item.json.Id }}",
+            "Name": "={{ $('Get Rows From Gsheet').item.json.Name }}",
+            "Number": "={{ $('Get Rows From Gsheet').item.json.Number }}",
+            "Budget": "={{ $('Get Rows From Gsheet').item.json.Budget }}",
+            "Gender": "={{ $('Get Gender').item.json.gender }}",
+            "Nationality": "={{ $('Get Nationality').item.json.country.first().country_id }}",
+            "Age": "={{ $('Get Age').item.json.age }}"
+          },
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Gender",
+              "displayName": "Gender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nationality",
+              "displayName": "Nationality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Age",
+              "displayName": "Age",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        -48
+      ],
+      "id": "343634e9-dae3-4de8-9abf-382bfab06936",
+      "name": "Update Row in Gsheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TS9cEMhHtddHbXYR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "hemalathagovindarajan1234@gmail.com",
+        "subject": "New Client",
+        "emailType": "text",
+        "message": "=Hi Hema,\n\nA new client has signed for name {{ $('Get Rows From Gsheet').item.json.Name }}\n\nBelow are the details\n\nName: {{ $('Get Rows From Gsheet').item.json.Name }}\n\nNumber: {{ $('Get Rows From Gsheet').item.json.Number }}\n\nThis is the expected budget, age and nationality\n\nBudget: {{ $('Get Rows From Gsheet').item.json.Budget }}\n\nAge: {{ $('Get Age').item.json.age }}\n\nNationality: {{ $('Get Nationality').item.json.country[0].country_id }}\n\nPls do contact lead with number {{ $('Get Rows From Gsheet').item.json.Number }}\n\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        624,
+        -48
+      ],
+      "id": "c7819902-8249-405d-952f-185120f2dcb6",
+      "name": "Send a message",
+      "webhookId": "785e56f3-4ba4-4621-8f1f-96e64336765b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jg0683u5F9Cgld9o",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        -48
+      ],
+      "id": "c58d0482-321f-4fe6-b6f5-192ed8595bb9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1pvRewnbYuAYQIsovX1h0oxXqtfXvYMYXVOjKd6UGVnc",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pvRewnbYuAYQIsovX1h0oxXqtfXvYMYXVOjKd6UGVnc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -352,
+        -48
+      ],
+      "id": "95c0b6e2-bae1-435a-999b-0397b222864e",
+      "name": "Get Rows From Gsheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TS9cEMhHtddHbXYR",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Gender": {
+      "main": [
+        [
+          {
+            "node": "Get Age",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Age": {
+      "main": [
+        [
+          {
+            "node": "Get Nationality",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Nationality": {
+      "main": [
+        [
+          {
+            "node": "Update Row in Gsheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Row in Gsheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Rows From Gsheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Rows From Gsheet": {
+      "main": [
+        [
+          {
+            "node": "Get Gender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b08b3b51-dbe1-4ab5-84b5-17f32d8bec26",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "60ef57484efc9f10765b14b74ce56e8edfc314e0e98c8a79af7dbf0d023d85be"
+  },
+  "id": "4BLFo1UeS0QWncj9",
+  "tags": []
+}
